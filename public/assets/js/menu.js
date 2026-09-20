@@ -696,7 +696,7 @@ lastCompletedOrder = restoreOrder(orderDetails);
                     cartItems.innerHTML = `
                         <div class="empty-cart">
                             <i class="fas fa-shopping-cart"></i>
-                            <p>Your cart is empty. Add some delicious organic food!</p>
+                            <p>Your cart is empty. Choose a dish from the menu.</p>
                         </div>
                     `;
                     totalItems.textContent = '0';

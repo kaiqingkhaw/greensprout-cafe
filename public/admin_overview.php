@@ -117,7 +117,7 @@ function progress(float $value, float $target): int { return (int) min(100, roun
     <div class="header-actions"><a href="admin_profile.php" class="icon-button" aria-label="Admin account"><i class="fas fa-user-gear"></i></a><a href="logout.php" class="icon-button" aria-label="Logout"><i class="fas fa-sign-out-alt"></i></a></div>
   </header>
   <main>
-    <section class="admin-page-banner"><span class="banner-eyebrow">Live database insights</span><h1>Business performance</h1><p>Understand café activity using real customer, order, revenue, and review data.</p></section>
+    <section class="admin-page-banner"><span class="banner-eyebrow">Sales and activity</span><h1>Business performance</h1><p>View recorded orders, sales totals and customer ratings.</p></section>
     <form class="report-filter content-card" method="get">
       <label>From<input type="date" name="from" value="<?= htmlspecialchars($from) ?>" max="<?= htmlspecialchars($to) ?>"></label>
       <label>To<input type="date" name="to" value="<?= htmlspecialchars($to) ?>" min="<?= htmlspecialchars($from) ?>" max="<?= date('Y-m-d') ?>"></label>

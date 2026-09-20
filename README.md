@@ -6,9 +6,7 @@ A café ordering website with a customer storefront and admin dashboard, built w
 
 ## Try it
 
-This repository contains the source code; there is no hosted demo yet. View the [screenshots](#screenshots), or follow [Run locally](#run-locally) to try the customer and administrator accounts on your computer.
-
-Both roles use the same login page. Customer accounts open the storefront; administrator accounts open the dashboard. No shared login credentials are published.
+View the [screenshots](#screenshots), or follow [Run locally](#run-locally) to try the app on your computer. A hosted demo is not available yet.
 
 ## Features
 
@@ -56,9 +54,10 @@ Requires PHP 8.1+, MySQL/MariaDB, and the PHP `mysqli`, `mbstring` and `fileinfo
 4. Open [localhost/GreenSproutCafe-Portfolio](http://localhost/GreenSproutCafe-Portfolio/).
 5. Register a customer through the Sign up page.
 
-To create an administrator, run this from the project folder:
+To create an administrator, open PowerShell and run:
 
 ```powershell
+cd C:/xampp/htdocs/GreenSproutCafe-Portfolio
 C:/xampp/php/php.exe scripts/create_admin.php your_admin admin@example.com "YOUR_UNIQUE_PASSWORD"
 ```
 
@@ -70,12 +69,12 @@ For an existing installation, back up the database and run `C:/xampp/php/php.exe
 
 ## Try both roles locally
 
-After completing the setup above:
+Both roles use the same login page. Customers open the storefront; administrators open the dashboard.
 
 | Role | How to sign in | What to try |
 | --- | --- | --- |
 | Customer | Open **Sign up**, create an account, then log in with its username and password. | Filter dishes, add items to the cart, enter a Kuala Lumpur delivery address, place a demo order and open its invoice. |
-| Administrator | Run the admin-creation command above with your own username and password, then enter them on the same login page. | Edit a menu item, find the customer's order in **Operations**, change its status, view **Insights** and export a CSV. |
+| Administrator | Create an account with the command above, then sign in with its username and password. | Edit a menu item, update an order in **Operations**, view **Insights** and export a CSV. |
 
 To see the full flow, place an order as a customer, sign out, update that order as an administrator, then sign back in as the customer and check its tracking page. Use sample contact details; no payment or delivery takes place.
 

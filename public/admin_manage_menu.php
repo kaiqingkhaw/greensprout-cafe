@@ -1081,7 +1081,7 @@ unset($_SESSION['message']);
         </div>
         
         <div class="copyright">
-            <p>&copy; 2026 GreenSprout Organic Cafe. Admin workspace.</p>
+            <p>&copy; 2026 GreenSprout Café · Administration</p>
         </div>
     </footer>
 

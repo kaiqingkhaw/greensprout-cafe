@@ -22,10 +22,10 @@
         delivery: ['This demo supports delivery within Kuala Lumpur for a flat RM5 fee. Checkout also shows a 5% service charge. Enter your Kuala Lumpur delivery address to continue.', 'Browse the menu', 'menu.html'],
         payment: ['Choose cash on delivery, card demo or e-wallet demo at checkout. Card and e-wallet selections are demonstrations only: no money is charged and no real payment details are collected.', 'Open the menu', 'menu.html'],
         contact: ['Need help beyond these FAQs? Use the contact form. This chat cannot send messages to staff, change an order, or issue refunds. Contact-form submissions are saved in this demo; there is no live agent or email delivery.', 'Open contact form', 'About.us.html#contactForm'],
-        hours: ['The opening hours listed on our About page are Monday–Sunday, 8:00 AM–9:00 PM. Check with the café for holiday changes.', 'Café information', 'About.us.html'],
-        diet: ['Check each item’s ingredients and dietary information. I cannot guarantee that a dish is vegan or allergen-free; confirm dietary requirements with the café before ordering.', 'View menu', 'menu.html'],
-        sourcing: ['Our About page describes the café’s approach to organic ingredients and local sourcing. For information about a particular ingredient or supplier, contact the café.', 'About GreenSprout', 'About.us.html'],
-        location: ['The address listed on the website is Lot No. 251, Jalan Bukit Bintang, 55100 Kuala Lumpur, Malaysia.', 'Contact details', 'About.us.html'],
+        hours: ['The café concept lists Monday–Sunday, 8:00 AM–9:00 PM. These are sample hours for the university project.', 'Café information', 'About.us.html'],
+        diet: ['Menu items include descriptions and nutrition values. Allergen and vegan suitability have not been verified for this demo.', 'View menu', 'menu.html'],
+        sourcing: ['GreenSprout is a university café concept. The menu uses sample dishes; supplier and organic-certification details are not provided.', 'About GreenSprout', 'About.us.html'],
+        location: ['The project uses Lot No. 251, Jalan Bukit Bintang, 55100 Kuala Lumpur as a reference location. No real café service is provided by this demo.', 'Contact details', 'About.us.html'],
         account: ['Sign in with your customer account before ordering. You can update your details from your profile. Never share your password in this chat.', 'Sign in', 'login.html'],
         fallback: ['I’m not sure which café topic you mean. Try asking “How much is delivery?”, “Where is my order?” or “What time do you open?” For something else, use the contact form.', 'Contact the café', 'About.us.html#contactForm']
     };

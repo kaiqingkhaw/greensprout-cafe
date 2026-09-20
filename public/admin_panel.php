@@ -776,7 +776,7 @@ $reviews = $conn->query("SELECT r.id, u.name, r.rating, r.review, r.created_at F
     <section class="admin-page-banner">
       <span class="banner-eyebrow">Operations</span>
       <h1>Daily operations</h1>
-      <p>Manage customers, review incoming orders, and moderate feedback from one workspace.</p>
+      <p>Manage customer accounts, orders and reviews.</p>
     </section>
     
     <div class="container">
@@ -978,7 +978,7 @@ $reviews = $conn->query("SELECT r.id, u.name, r.rating, r.review, r.created_at F
         </div>
         
         <div class="copyright">
-            <p>&copy; 2026 GreenSprout Organic Cafe. Admin workspace.</p>
+            <p>&copy; 2026 GreenSprout Café · Administration</p>
         </div>
     </footer>
 
