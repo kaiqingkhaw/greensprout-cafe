@@ -1020,6 +1020,22 @@ lastCompletedOrder = restoreOrder(orderDetails);
                     if (epoch !== trackingEpoch || number !== lastCompletedOrder.orderNumber) return;
                     const view = GreenSproutTracking.view(order.status);
                     terminal = view.terminal;
+                    const historyList = document.getElementById('order-history-list');
+                    if (historyList) {
+                        historyList.replaceChildren();
+                        const events = Array.isArray(order.history) ? order.history : [];
+                        if (!events.length) {
+                            const item = document.createElement('li');
+                            item.textContent = 'Earlier status changes were not recorded for this order.';
+                            historyList.append(item);
+                        }
+                        for (const event of events) {
+                            const item = document.createElement('li');
+                            const when = new Date(event.at);
+                            item.textContent = event.to.charAt(0).toUpperCase() + event.to.slice(1) + ' · ' + event.actor + ' · ' + (Number.isNaN(when.getTime()) ? 'Time unavailable' : when.toLocaleString());
+                            historyList.append(item);
+                        }
+                    }
                     ['placed','preparing','ontheway','delivered'].forEach((name,i) => {
                         document.getElementById('status-' + name).classList.toggle('active', view.index >= i);
                         document.getElementById('status-time-' + name).textContent = '';
