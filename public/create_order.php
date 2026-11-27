@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/config.php';
+require_once dirname(__DIR__) . '/app/order-workflow.php';
 require_method('POST');
 $userId = require_login();
 $input = json_input();
@@ -91,6 +92,9 @@ try {
         $addressUpdate = $connection->prepare('UPDATE users SET address = ? WHERE id = ?');
         $addressUpdate->bind_param('si', $deliveryInfo['address'], $userId); $addressUpdate->execute();
     }
+    $historyJson = json_encode([order_event(null, 'pending', $userId, 'Customer')]);
+    $historyWrite = $connection->prepare('UPDATE orders SET status_history = ? WHERE id = ?');
+    $historyWrite->bind_param('si', $historyJson, $orderId); $historyWrite->execute();
     $connection->commit();
     json_response(['success' => true, 'order_number' => $orderNumber, 'total' => $total, 'items' => $verifiedItems,
         'breakdown' => ['subtotal' => round($subtotal, 2), 'service' => $service, 'delivery' => $delivery, 'discount' => $discount, 'total' => $total]], 201);

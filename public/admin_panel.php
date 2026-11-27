@@ -29,19 +29,31 @@ if (isset($_POST['action'])) {
             exit;
             
         case 'update_order_status':
-            $order_id = (int)$_POST['order_id'];
-            $status = $_POST['status'];
-            if (!in_array($status, ['pending', 'preparing', 'ready', 'completed', 'cancelled'], true)) {
-                json_response(['error' => 'Invalid order status.'], 422);
+            $order_id = (int) ($_POST['order_id'] ?? 0);
+            $status = $_POST['status'] ?? '';
+            $expected = $_POST['expected_status'] ?? '';
+            if (!is_string($status) || !in_array($status, ['pending','preparing','ready','completed','cancelled'], true)) {
+                json_response(['error'=>'Invalid order status.'], 422);
             }
-            $stmt = $conn->prepare("UPDATE orders SET status = ? WHERE id = ?");
-            $stmt->bind_param("si", $status, $order_id);
-            $check = $conn->prepare('SELECT id FROM orders WHERE id = ?');
+            $conn->begin_transaction();
+            $check = $conn->prepare('SELECT id, status, status_history FROM orders WHERE id = ? FOR UPDATE');
             $check->bind_param('i', $order_id); $check->execute();
-            if (!$check->get_result()->fetch_assoc()) json_response(['error'=>'Order not found. Refresh the page.'], 404);
-            echo json_encode(['success' => $stmt->execute()]);
-            exit;
-            
+            $order = $check->get_result()->fetch_assoc();
+            if (!$order) { $conn->rollback(); json_response(['error'=>'Order not found. Refresh the page.'], 404); }
+            if ($expected !== $order['status']) {
+                $conn->rollback(); json_response(['error'=>'This order changed since you opened it. Refresh before updating.'], 409);
+            }
+            if (!order_transition_allowed($order['status'], $status)) {
+                $conn->rollback(); json_response(['error'=>'That status change is not allowed. Completed and cancelled orders are final.'], 409);
+            }
+            $history = order_history($order);
+            $history[] = order_event($order['status'], $status, (int) $_SESSION['user_id'], 'Café team');
+            $historyJson = json_encode($history, JSON_UNESCAPED_UNICODE);
+            $stmt = $conn->prepare('UPDATE orders SET status = ?, status_history = ? WHERE id = ?');
+            $stmt->bind_param('ssi', $status, $historyJson, $order_id); $stmt->execute();
+            $conn->commit();
+            json_response(['success'=>true, 'status'=>$status, 'next_statuses'=>order_next_statuses($status)]);
+
         case 'delete_order':
             $order_id = (int)$_POST['order_id'];
             $conn->begin_transaction();
@@ -885,13 +897,23 @@ $reviews = $conn->query("SELECT r.id, u.name, r.rating, r.review, r.created_at F
                             <td><?= date('M j, Y H:i', strtotime($o['order_date'])) ?></td>
                             <td><strong>RM <?= number_format($o['total'], 2) ?></strong></td>
                             <td>
-                                <select class="status-select" aria-label="Status for order <?= htmlspecialchars($o['order_number']) ?>" data-saved-status="<?= htmlspecialchars($o['status']) ?>" onchange="updateOrderStatus(<?= $o['id'] ?>, this.value)">
-                                    <option value="pending" <?= $o['status'] === 'pending' ? 'selected' : '' ?>>Pending</option>
-                                    <option value="preparing" <?= $o['status'] === 'preparing' ? 'selected' : '' ?>>Preparing</option>
-                                    <option value="ready" <?= $o['status'] === 'ready' ? 'selected' : '' ?>>Ready</option>
-                                    <option value="completed" <?= $o['status'] === 'completed' ? 'selected' : '' ?>>Completed</option>
-                                    <option value="cancelled" <?= $o['status'] === 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+                                <?php $nextStatuses = order_next_statuses($o['status']); ?>
+                                <select class="status-select" aria-label="Status for order <?= htmlspecialchars($o['order_number']) ?>" data-saved-status="<?= htmlspecialchars($o['status']) ?>" <?= !$nextStatuses ? 'disabled' : '' ?> onchange="updateOrderStatus(<?= $o['id'] ?>, this.value)">
+                                    <?php foreach (array_merge([$o['status']], $nextStatuses) as $option): ?>
+                                    <option value="<?= htmlspecialchars($option) ?>" <?= $option === $o['status'] ? 'selected' : '' ?>><?= htmlspecialchars(ucfirst($option)) ?></option>
+                                    <?php endforeach; ?>
                                 </select>
+                                <details style="margin-top:12px;font-size:14px"><summary>Status history</summary>
+                                    <?php $events = order_history($o); if (!$events): ?>
+                                    <p>No earlier changes were recorded for this order.</p>
+                                    <?php else: ?><ol>
+                                        <?php foreach ($events as $event): ?><li>
+                                        <?= htmlspecialchars(ucfirst($event['to'])) ?> · <?= htmlspecialchars($event['actor']) ?>
+                                        <?= isset($event['actor_id']) ? '(user #' . (int) $event['actor_id'] . ')' : '' ?><br>
+                                        <time datetime="<?= htmlspecialchars($event['at']) ?>"><?= htmlspecialchars(date('j M Y, H:i', strtotime($event['at']))) ?></time>
+                                        </li><?php endforeach; ?></ol>
+                                    <?php endif; ?>
+                                </details>
                             </td>
                             <td>
                                 <button class="btn btn-delete" onclick="deleteOrder(<?= $o['id'] ?>)"><i class="fas fa-trash"></i> Delete</button>
@@ -1126,13 +1148,14 @@ $reviews = $conn->query("SELECT r.id, u.name, r.rating, r.review, r.created_at F
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
-                body: new URLSearchParams({action: 'update_order_status', order_id: orderId, status, csrf_token: csrfToken})
+                body: new URLSearchParams({action: 'update_order_status', order_id: orderId, status, expected_status: previous, csrf_token: csrfToken})
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
                     select.dataset.savedStatus = status;
-                    showMessage('Order status updated successfully');
+                    showMessage('Order status saved. Refreshing the history…');
+                    window.location.reload();
                 } else {
                     select.value = previous;
                     showMessage(data.error || 'Error updating order status', 'error');
