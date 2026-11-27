@@ -52,6 +52,7 @@ CREATE TABLE orders (
   delivery_details JSON NULL,
   price_breakdown JSON NULL,
   request_key VARCHAR(64) NULL,
+  status_history JSON NULL,
   payment_method VARCHAR(20) NOT NULL DEFAULT 'cash',
   total DECIMAL(10,2) UNSIGNED NOT NULL,
   status ENUM('pending', 'preparing', 'ready', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
