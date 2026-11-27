@@ -8,6 +8,7 @@ if ($conn->query("SHOW COLUMNS FROM order_items LIKE 'special_request'")->num_ro
     $conn->query("ALTER TABLE order_items ADD COLUMN special_request VARCHAR(500) NOT NULL DEFAULT ''");
 }
 $columns = [
+    'status_history' => 'JSON NULL',
     'delivery_details' => 'JSON NULL',
     'price_breakdown' => 'JSON NULL',
     'request_key' => 'VARCHAR(64) NULL',
