@@ -16,3 +16,6 @@ jobs:
         run: find . -name '*.php' -not -path './public/uploads/*' -print0 | xargs -0 -n1 php -l
       - name: Bundled product photographs
         run: php tests/product-media.php
+
+      - name: Order workflow policy
+        run: php tests/order-workflow.php
