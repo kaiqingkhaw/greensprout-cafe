@@ -42,13 +42,15 @@ console.log('PASS embedded PHP-page JavaScript syntax.');
  const page=fs.readFileSync(path.join(root,'admin_panel.php'),'utf8');
  const handler=page.slice(page.indexOf('function updateOrderStatus('),page.indexOf('function deleteOrder('));
  for(const mode of ['success','rejected','offline']) {
-  const select={disabled:false,value:'ready',dataset:{savedStatus:'pending'}};
-  const ctx={document:{querySelector:()=>select},csrfToken:'test-only',URLSearchParams,showMessage(){},GS:{fetch:async()=>{if(mode==='offline')throw Error('offline');return {json:async()=>({success:mode==='success',error:'Test rejection'})};}}};
-  vm.createContext(ctx);vm.runInContext(handler+'; updateOrderStatus(1,"ready");',ctx);
+  const select={disabled:false,value:'preparing',dataset:{savedStatus:'pending'}};
+  let reloads=0;
+  const ctx={window:{location:{reload(){reloads++;}}},document:{querySelector:()=>select},csrfToken:'test-only',URLSearchParams,showMessage(){},GS:{fetch:async(url,options)=>{assert.equal(options.body.get('expected_status'),'pending');if(mode==='offline')throw Error('offline');return {json:async()=>({success:mode==='success',error:'Test rejection'})};}}};
+  vm.createContext(ctx);vm.runInContext(handler+'; updateOrderStatus(1,"preparing");',ctx);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(select.disabled,false);
-  assert.equal(select.value,mode==='success'?'ready':'pending');
-  assert.equal(select.dataset.savedStatus,mode==='success'?'ready':'pending');
+  assert.equal(select.value,mode==='success'?'preparing':'pending');
+  assert.equal(select.dataset.savedStatus,mode==='success'?'preparing':'pending');
+  assert.equal(reloads,mode==='success'?1:0);
  }
  console.log('PASS admin status success, rejection rollback and network-failure rollback.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

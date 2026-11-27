@@ -99,7 +99,12 @@ const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
  status(await admin.post('admin_panel.php',{action:'update_user',user_id:ids[names[1]],name:'QA Revised',email:names[2]+'@example.invalid',phone:profile.phone,username:names[1]}),409,'admin duplicate email conflict');
  status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:receipt.id,status:'invalid'}),422,'invalid order status');
  status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:0,status:'ready'}),404,'missing order status');
- for(const state of ['preparing','ready','completed','cancelled']) {status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:receipt.id,status:state}),200,'set '+state);assert.equal((await customer.get('get_order_details.php?order_number='+number)).body.status,state);pass('customer reads '+state);}
+ let priorStatus='pending';
+ status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:receipt.id,status:'completed',expected_status:'pending'}),409,'cannot skip preparation');
+ for(const state of ['preparing','ready','completed']) {status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:receipt.id,status:state,expected_status:priorStatus}),200,'set '+state);assert.equal((await customer.get('get_order_details.php?order_number='+number)).body.status,state);pass('customer reads '+state);priorStatus=state;}
+ status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:receipt.id,status:'cancelled',expected_status:'completed'}),409,'completed order is final');
+ status(await admin.post('admin_panel.php',{action:'update_order_status',order_id:receipt.id,status:'ready',expected_status:'pending'}),409,'stale update rejected');
+ const history=(await customer.get('get_order_details.php?order_number='+number)).body.history;assert.deepEqual(history.map(e=>e.to),['pending','preparing','ready','completed']);assert.ok(history.every(e=>!('actor_id' in e)));pass('customer receives ordered history without staff identifiers');
  status(await customer.post('submit_review.php',{rating:6,review:'Invalid'},true),422,'invalid review rating');
  status(await customer.post('submit_review.php',{rating:5,review:tag+' review'},true),201,'submit review');
  assert.ok((await guest.get('get_reviews.php')).body.reviews.some(r=>r.review===tag+' review'));pass('review published');
