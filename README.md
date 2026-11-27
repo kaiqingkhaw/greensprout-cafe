@@ -13,6 +13,7 @@ View the [screenshots](#screenshots), or follow [Run locally](#run-locally) to t
 - Customer registration, login and profile editing
 - Menu search, category filters, cart and special requests
 - Demo checkout, saved invoices and order status
+- Controlled order progression, final-state protection and timestamped status history
 - Admin product, customer, order and review management
 - Sales summaries and CSV exports
 
@@ -96,6 +97,10 @@ npm run test:structure
 ```
 
 The HTTP suite creates temporary test records and removes them afterward. GitHub Actions runs frontend tests and PHP checks on every push.
+
+## Order workflow
+
+Orders progress through pending → preparing → ready → completed. Cancellation is available before completion; completed and cancelled orders are final. Concurrent staff edits are checked against the saved status. Updates and history entries commit together. Customers see status timestamps; staff can also see the acting user ID. Older orders retain their current status without invented historical events. Run `php scripts/migrate.php` before using this update on an existing database.
 
 ## Limitations
 
